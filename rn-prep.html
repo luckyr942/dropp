@@ -1,0 +1,636 @@
+<title>Swish RN Prep Day</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one study column with a sticky progress bar and session blocks in the order you'll do them */
+:root{
+  --bg:#f5f7f9; --surface:#ffffff; --fg:#14202b; --muted:#5a6976; --line:#dde3e8;
+  --accent:#0b7a75; --accent-soft:#e1f2f0; --warn:#a15c00; --warn-soft:#fff2dc;
+  --ok:#1d7a3a; --bad:#b3261e; --code-bg:#eef2f5;
+  --display:"Space Grotesk",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161c; --surface:#16212a; --fg:#e4ebf0; --muted:#93a3b0; --line:#273541;
+  --accent:#4fc4bc; --accent-soft:#16332f; --warn:#f0b357; --warn-soft:#33270f;
+  --ok:#5fcf80; --bad:#ff8a80; --code-bg:#0b1116; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f161c; --surface:#16212a; --fg:#e4ebf0; --muted:#93a3b0; --line:#273541;
+  --accent:#4fc4bc; --accent-soft:#16332f; --warn:#f0b357; --warn-soft:#33270f;
+  --ok:#5fcf80; --bad:#ff8a80; --code-bg:#0b1116; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15.5px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(1.8rem,4vw,2.5rem)}
+h2{font-size:1.45rem}
+h3{font-size:1.08rem;margin-top:1.4rem}
+p{margin:.5rem 0}
+code{font-family:var(--mono);font-size:.88em;background:var(--code-bg);padding:.1em .35em;border-radius:4px}
+pre{font-family:var(--mono);font-size:.84rem;line-height:1.5;background:var(--code-bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;margin:.6rem 0}
+pre code{background:none;padding:0}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header.top{padding-block:28px 12px}
+.sub{color:var(--muted);max-width:62ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.track{flex:1;min-width:140px;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+.bar .num{font-family:var(--mono);font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+nav.jump{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+nav.jump a{font-size:.8rem;text-decoration:none;color:var(--fg);border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--surface)}
+nav.jump a:hover,nav.jump a:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.schedule{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:10px}
+.schedule td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.schedule td:first-child{font-family:var(--mono);white-space:nowrap;color:var(--muted);width:1%}
+.schedule td:last-child{text-align:right;font-family:var(--mono);color:var(--muted);white-space:nowrap}
+.tbl-wrap{overflow-x:auto}
+section.block{margin-top:40px;padding-top:8px}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--fg);padding-bottom:8px;margin-bottom:12px}
+.block-head .time{font-family:var(--mono);font-size:.8rem;color:var(--muted)}
+.tag{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:4px;background:var(--warn-soft);color:var(--warn)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.check input{margin-top:5px;accent-color:var(--accent);width:17px;height:17px;flex:none}
+.check label{cursor:pointer}
+.check input:checked + label{color:var(--muted);text-decoration:line-through}
+.diagram{font-family:var(--mono);font-size:.82rem;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;overflow-x:auto;white-space:pre;line-height:1.45}
+.cmp{width:100%;border-collapse:collapse;font-size:.9rem;margin:.6rem 0}
+.cmp th,.cmp td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.cmp th{background:var(--surface);font-family:var(--display);font-weight:500}
+.say{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:.8rem 0}
+.say b{font-family:var(--mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:2px}
+.trap{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:.8rem 0}
+details{border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:.6rem 0}
+summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Show answer";font-family:var(--mono);font-size:.72rem;font-weight:400;color:var(--accent);white-space:nowrap;padding-top:3px}
+details[open] summary::after{content:"Hide"}
+details.code summary::after{content:"Show solution"}
+summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+details > div{padding:0 14px 12px;min-width:0}
+.quiz{display:grid;gap:14px;margin-top:10px}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.q p{font-weight:600;margin:0 0 8px}
+.opts{display:grid;gap:6px}
+.opts button{font:inherit;text-align:left;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;cursor:pointer}
+.opts button:hover,.opts button:focus-visible{border-color:var(--accent);outline:none}
+.opts button.right{border-color:var(--ok);color:var(--ok);font-weight:600}
+.opts button.wrong{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.fb{font-size:.86rem;color:var(--muted);margin-top:6px;min-height:1em}
+.score{font-family:var(--mono);font-size:.85rem;color:var(--muted);margin-top:8px}
+textarea{width:100%;min-height:96px;font:inherit;font-size:.92rem;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.explain{margin:14px 0}
+.explain label{font-weight:600;display:block;margin-bottom:4px}
+ul.tight{margin:.3rem 0;padding-left:1.2rem}
+ul.tight li{margin:.15rem 0}
+footer{margin-top:48px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line);padding-top:14px}
+@media (prefers-reduced-motion:reduce){.fill{transition:none}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Swish · React / React Native intern · Interview tomorrow</div>
+  <h1>React Native Prep Day</h1>
+  <p class="sub">Architecture first, then components, performance, JS and React, then build a Dropp screen and rehearse. For every topic: learn it, code it, say it out loud. Ticks and notes are saved in this browser only.</p>
+  <nav class="jump" aria-label="Sections">
+    <a href="#plan">Schedule</a><a href="#s1">1 Architecture</a><a href="#s2">2 Components</a><a href="#s3">3 Performance &amp; native</a><a href="#s4">4 JS</a><a href="#s5">5 React</a><a href="#s6">6 Build</a><a href="#s7">7 Dropp</a><a href="#s8">8 Mock</a>
+  </nav>
+</header>
+
+<div class="bar" role="status"><span class="num" id="pct">0 / 0 done</span><div class="track"><div class="fill" id="fill"></div></div><button id="reset" style="font:inherit;font-size:.78rem;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 9px;cursor:pointer">Reset ticks</button></div>
+
+<section class="block" id="plan">
+  <div class="block-head"><h2>Schedule from now</h2><span class="time">≈ 7.5 h with breaks · shift the clock to when you start</span></div>
+  <div class="tbl-wrap"><table class="schedule">
+    <tr><td>Block 1</td><td><b>RN architecture</b>: Bridge, JSI, Fabric, TurboModules, Hermes, threads</td><td>60m</td></tr>
+    <tr><td>Block 2</td><td><b>Core components, styling, navigation</b></td><td>60m</td></tr>
+    <tr><td></td><td style="color:var(--muted)">Break</td><td>15m</td></tr>
+    <tr><td>Block 3</td><td><b>Performance and native capabilities</b></td><td>45m</td></tr>
+    <tr><td>Block 4</td><td><b>JavaScript essentials</b>: closures, async, event loop</td><td>40m</td></tr>
+    <tr><td>Block 5</td><td><b>React rendering and hooks</b></td><td>40m</td></tr>
+    <tr><td></td><td style="color:var(--muted)">Break / food</td><td>30m</td></tr>
+    <tr><td>Block 6</td><td><b>Build the Dropp delivery dashboard</b> (mock data)</td><td>75m</td></tr>
+    <tr><td>Block 7</td><td><b>Dropp deep dive</b>: architecture, live tracking, failures</td><td>45m</td></tr>
+    <tr><td>Block 8</td><td><b>Mock interview</b>: 8 questions out loud, no notes</td><td>30m</td></tr>
+  </table></div>
+  <div class="trap">Don't watch tutorials today. Read here, open the <a href="https://reactnative.dev/architecture/landing-page" target="_blank" rel="noopener">official RN architecture docs</a> only if something is unclear, and write code yourself.</div>
+</section>
+
+<!-- ============ BLOCK 1 ============ -->
+<section class="block" id="s1">
+  <div class="block-head"><h2>1 · React Native architecture</h2><span class="time">60m</span><span class="tag">Highest priority</span></div>
+
+  <h3>What React Native is</h3>
+  <p>You write UI and logic in JavaScript/TypeScript with React. React Native renders <b>real native views</b> (Android <code>android.view.View</code>, iOS <code>UIView</code>). It is not a WebView. <code>&lt;View&gt;</code> becomes a native container and <code>&lt;Text&gt;</code> becomes a native text view.</p>
+  <div class="say"><b>Say it like this</b>React Native lets me write one React codebase that renders genuinely native UI on Android and iOS. React decides <i>what</i> the UI should be; React Native's renderer turns that into native views and lets JS call native platform APIs.</div>
+
+  <h3>The five pieces</h3>
+  <div class="tbl-wrap"><table class="cmp">
+    <tr><th>Piece</th><th>What it is</th><th>One-line answer</th></tr>
+    <tr><td><b>Hermes</b></td><td>JS engine (default since RN 0.70)</td><td>Runs your JS. Compiles to bytecode ahead of time, so faster startup and lower memory. It is not React Native itself.</td></tr>
+    <tr><td><b>React renderer</b></td><td>React + reconciliation</td><td>Works out what changed in the component tree after a state update.</td></tr>
+    <tr><td><b>Fabric</b></td><td>New rendering system</td><td>Turns the React tree into a C++ shadow tree, runs layout with Yoga, and commits changes to native views. Can render synchronously when needed.</td></tr>
+    <tr><td><b>JSI</b></td><td>JavaScript Interface (C++)</td><td>Lets JS hold references to C++ objects and call them directly, with no JSON serialization. Not an engine, not a renderer.</td></tr>
+    <tr><td><b>TurboModules</b></td><td>New native module system</td><td>Native features (location, camera, storage) exposed to JS over JSI. Typed via Codegen and loaded lazily, only when first used.</td></tr>
+  </table></div>
+  <p><b>Yoga</b> is the C++ Flexbox layout engine that works out the size and position of every view. <b>Codegen</b> reads your TypeScript specs and generates the C++/native glue so JS and native types match.</p>
+
+  <h3>Old vs New architecture</h3>
+<div class="diagram">OLD (Bridge)                          NEW (default since RN 0.76)
+
+JS thread                             JS thread
+   │  JSON messages, async, batched      │  direct C++ calls via JSI
+   ▼                                     ▼
+ ┌────────┐                           ┌───────────────────────────┐
+ │ BRIDGE │  ← serialization          │ JSI  ─ Fabric renderer     │
+ └────────┘     bottleneck            │      ─ TurboModules        │
+   │                                  │      ─ Yoga layout (C++)   │
+   ▼                                  └───────────────────────────┘
+Native modules (all loaded at start)     │  lazy modules, typed (Codegen)
+Native UI thread                         ▼
+                                      Native UI thread (Android / iOS)</div>
+  <div class="tbl-wrap"><table class="cmp">
+    <tr><th></th><th>Old</th><th>New</th></tr>
+    <tr><td>JS ↔ native</td><td>Bridge: async JSON messages</td><td>JSI: direct calls, sync or async</td></tr>
+    <tr><td>Rendering</td><td>Legacy renderer, async only</td><td>Fabric: shared C++ core, can be synchronous, supports React 18 concurrent features</td></tr>
+    <tr><td>Native modules</td><td>All initialised at startup</td><td>TurboModules: lazy</td></tr>
+    <tr><td>Type safety</td><td>None across the boundary</td><td>Codegen from TS/Flow specs</td></tr>
+  </table></div>
+  <div class="trap"><b>Trap:</b> "The new architecture is just a faster bridge." Wrong. The bridge is removed. JSI replaces the communication layer, and Fabric and TurboModules replace the renderer and the module system.</div>
+
+  <h3>Threads</h3>
+  <ul class="tight">
+    <li><b>JS thread</b>: your React code, state updates, event handlers, business logic.</li>
+    <li><b>UI / main thread</b>: draws native views and receives touches. If it is blocked, the app freezes.</li>
+    <li><b>Background threads</b>: layout (Yoga, in Fabric it can run off the main thread), networking, image decoding.</li>
+  </ul>
+  <p>If the JS thread is busy (heavy loop, too many setState calls), taps feel slow and JS-driven animations drop frames, even though the UI thread is free. That's why <b>Reanimated</b> runs animations on the UI thread and why you throttle frequent updates.</p>
+  <div class="say"><b>Dropp example</b>Driver location arrives every second over a WebSocket. If every message calls setState for the whole screen, the JS thread gets flooded. I throttle updates to the map marker, update only that marker's state, and animate the movement with native-driven animation so the UI thread does the smoothing.</div>
+
+  <h3>What happens when you call setState (new arch)</h3>
+<div class="diagram">setState("Delivered")
+  → React schedules a render (JS thread)
+  → components re-run, React diffs old vs new tree (reconciliation)
+  → Fabric clones the changed shadow nodes (C++)
+  → Yoga recomputes layout for affected nodes
+  → commit: minimal set of native view mutations
+  → UI thread applies them on the next frame</div>
+
+  <h3>Quick check</h3>
+  <div class="quiz" id="quiz"></div>
+  <div class="score" id="score"></div>
+
+  <h3>Explain it in your own words</h3>
+  <p class="sub">Write each answer, then open the model answer and compare. Say the final version out loud.</p>
+  <div id="explains"></div>
+
+  <div class="check"><input type="checkbox" id="c-s1"><label for="c-s1">I can explain the RN architecture in 90 seconds without notes</label></div>
+</section>
+
+<!-- ============ BLOCK 2 ============ -->
+<section class="block" id="s2">
+  <div class="block-head"><h2>2 · Components, styling, navigation</h2><span class="time">60m</span></div>
+  <div class="tbl-wrap"><table class="cmp">
+    <tr><th>Component</th><th>Know this about it</th></tr>
+    <tr><td><code>View</code></td><td>Container, like a div. Flexbox by default.</td></tr>
+    <tr><td><code>Text</code></td><td>All text must be inside <code>Text</code>. Text styles inherit only from a parent <code>Text</code>.</td></tr>
+    <tr><td><code>Image</code></td><td>Remote images need width and height. Use <code>expo-image</code> or FastImage for caching.</td></tr>
+    <tr><td><code>TextInput</code></td><td>Controlled with <code>value</code> + <code>onChangeText</code>. <code>keyboardType</code>, <code>secureTextEntry</code>.</td></tr>
+    <tr><td><code>Pressable</code></td><td>Preferred touch handler. <code>onPress</code>, <code>onLongPress</code>, pressed-state styling.</td></tr>
+    <tr><td><code>ScrollView</code></td><td>Renders all children at once. Short content only.</td></tr>
+    <tr><td><code>FlatList</code></td><td>Virtualized: renders only what's near the screen. Long lists.</td></tr>
+    <tr><td><code>SafeAreaView</code></td><td>Use the one from <code>react-native-safe-area-context</code> for notches.</td></tr>
+    <tr><td><code>KeyboardAvoidingView</code></td><td><code>behavior="padding"</code> on iOS, often <code>"height"</code> on Android.</td></tr>
+    <tr><td><code>Modal</code>, <code>ActivityIndicator</code></td><td>Overlay; loading spinner.</td></tr>
+  </table></div>
+
+  <h3>Styling</h3>
+  <ul class="tight">
+    <li><code>StyleSheet.create</code>, camelCase properties, unitless density-independent pixels.</li>
+    <li><b>Default <code>flexDirection</code> is <code>column</code></b> (web is row). <code>flex: 1</code> fills the available space.</li>
+    <li><code>justifyContent</code> = main axis, <code>alignItems</code> = cross axis.</li>
+    <li>Responsive: <code>useWindowDimensions()</code>, percentages, flex. Platform: <code>Platform.OS</code>, <code>Platform.select</code>, <code>.ios.js</code> / <code>.android.js</code> files.</li>
+    <li>Shadows differ: iOS <code>shadow*</code> props, Android <code>elevation</code>.</li>
+  </ul>
+
+  <h3>React Navigation</h3>
+<pre><code>const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function Tabs() {
+  return (
+    &lt;Tab.Navigator&gt;
+      &lt;Tab.Screen name="Dashboard" component={DashboardScreen} /&gt;
+      &lt;Tab.Screen name="History" component={HistoryScreen} /&gt;
+    &lt;/Tab.Navigator&gt;
+  );
+}
+
+export default function AppNavigator() {
+  const { token } = useAuth();
+  return (
+    &lt;NavigationContainer&gt;
+      &lt;Stack.Navigator&gt;
+        {token ? (
+          &lt;&gt;
+            &lt;Stack.Screen name="Home" component={Tabs} options={{ headerShown: false }} /&gt;
+            &lt;Stack.Screen name="DeliveryDetails" component={DeliveryDetailsScreen} /&gt;
+          &lt;/&gt;
+        ) : (
+          &lt;Stack.Screen name="Login" component={LoginScreen} /&gt;
+        )}
+      &lt;/Stack.Navigator&gt;
+    &lt;/NavigationContainer&gt;
+  );
+}
+
+// navigate with params
+navigation.navigate("DeliveryDetails", { id: item.id });
+// read them
+const { id } = route.params;</code></pre>
+  <ul class="tight">
+    <li><code>navigate</code> vs <code>push</code> (always adds) vs <code>replace</code> (no back) vs <code>goBack</code>.</li>
+    <li><code>useFocusEffect</code> refetches when a screen regains focus. Tabs stay mounted, so <code>useEffect([])</code> won't re-run.</li>
+    <li>Deep linking: <code>linking</code> config maps <code>dropp://delivery/42</code> to a screen.</li>
+  </ul>
+  <div class="check"><input type="checkbox" id="c-s2"><label for="c-s2">I can sketch an auth stack + tabs navigator from memory</label></div>
+</section>
+
+<!-- ============ BLOCK 3 ============ -->
+<section class="block" id="s3">
+  <div class="block-head"><h2>3 · Performance and native capabilities</h2><span class="time">45m</span></div>
+  <h3>FlatList vs ScrollView</h3>
+  <p><b>ScrollView</b> mounts every child at once: 1,000 rows means 1,000 native views in memory. <b>FlatList</b> (built on VirtualizedList) renders a window of items around the viewport, recycles off-screen space with blank areas, and renders more in batches as you scroll.</p>
+  <h3>Optimising a 1,000-delivery list</h3>
+<pre><code>const DeliveryCard = React.memo(function DeliveryCard({ item, onPress }) { ... });
+
+const renderItem = useCallback(
+  ({ item }) =&gt; &lt;DeliveryCard item={item} onPress={openDetails} /&gt;,
+  [openDetails]
+);
+
+&lt;FlatList
+  data={deliveries}
+  renderItem={renderItem}
+  keyExtractor={item =&gt; String(item.id)}
+  initialNumToRender={10}
+  windowSize={5}
+  maxToRenderPerBatch={10}
+  getItemLayout={(_, i) =&gt; ({ length: 88, offset: 88 * i, index: i })}
+  onEndReached={loadMore}
+  onEndReachedThreshold={0.5}
+/&gt;</code></pre>
+  <ul class="tight">
+    <li>Memoised row + stable <code>renderItem</code> means rows don't re-render when the parent does.</li>
+    <li><code>getItemLayout</code> for fixed-height rows skips measuring.</li>
+    <li>Paginate from the API; don't hold 1,000 items if you don't need to.</li>
+    <li>Optimise images (size, caching). Consider <b>FlashList</b> (Shopify) for very long lists.</li>
+    <li>Profile first: React DevTools Profiler, the RN perf monitor (JS vs UI FPS).</li>
+  </ul>
+  <h3>Native capabilities</h3>
+  <ul class="tight">
+    <li><b>Permissions</b>: ask at runtime, right before use, and handle "denied" and "never ask again" (link to settings).</li>
+    <li><b>Location</b>: <code>expo-location</code>. Foreground vs background permission differ.</li>
+    <li><b>Storage</b>: AsyncStorage (async, simple), MMKV (fast, sync via JSI), tokens in SecureStore/Keychain/Keystore.</li>
+    <li><b>App lifecycle</b>: <code>AppState</code> is active, background or inactive. Pause sockets in the background, refetch on return.</li>
+    <li><b>Android vs iOS</b>: back button (Android), shadows vs elevation, keyboard behaviour, permission flows, status bar.</li>
+    <li><b>Debugging</b>: React Native DevTools, React DevTools, <code>adb logcat</code> / Android Studio Logcat, Xcode console, Expo dev menu.</li>
+    <li><b>Builds</b>: Android APK/AAB via Gradle, iOS IPA via Xcode, or EAS Build with Expo.</li>
+  </ul>
+  <div class="check"><input type="checkbox" id="c-s3"><label for="c-s3">I can list 6 ways to speed up a slow list and explain each</label></div>
+</section>
+
+<!-- ============ BLOCK 4 ============ -->
+<section class="block" id="s4">
+  <div class="block-head"><h2>4 · JavaScript essentials</h2><span class="time">40m</span></div>
+  <ul class="tight">
+    <li><b>let/const/var</b>: var is function-scoped and hoisted as undefined; let/const are block-scoped (temporal dead zone). <code>const</code> stops reassignment, not mutation.</li>
+    <li><b>Closure</b>: a function remembers variables from the scope where it was created. Powers debounce, hooks and stale-state bugs.</li>
+    <li><b>this</b>: depends on how a function is called. Arrow functions take <code>this</code> from the surrounding scope.</li>
+    <li><b>Event loop</b>: the call stack runs, then all <b>microtasks</b> (promise callbacks) run, then one <b>macrotask</b> (setTimeout, I/O), and repeat.</li>
+    <li><b>Promise.all</b> rejects as soon as one fails; <b>allSettled</b> waits for all and gives you each status.</li>
+    <li><b>map</b> returns a new array; <b>forEach</b> returns undefined, used only for side effects.</li>
+  </ul>
+<pre><code>console.log(1);
+setTimeout(() =&gt; console.log(2), 0);
+Promise.resolve().then(() =&gt; console.log(3));
+console.log(4);
+// 1 4 3 2  ← microtask before macrotask</code></pre>
+
+  <h3>Coding tasks (write them first, then check)</h3>
+<pre><code>const deliveries = [
+  { id: 1, status: "delivered", amount: 200 },
+  { id: 2, status: "pending",   amount: 300 },
+  { id: 3, status: "delivered", amount: 150 },
+  { id: 4, status: "cancelled", amount: 100 },
+];
+// 1 delivered orders  2 total delivered amount  3 all ids  4 group by status</code></pre>
+  <details class="code"><summary>Task 1: array transformation</summary><div>
+<pre><code>const delivered = deliveries.filter(d =&gt; d.status === "delivered");
+const total = delivered.reduce((sum, d) =&gt; sum + d.amount, 0);   // 350
+const ids = deliveries.map(d =&gt; d.id);                          // [1,2,3,4]
+const byStatus = deliveries.reduce((acc, d) =&gt; {
+  (acc[d.status] ??= []).push(d);
+  return acc;
+}, {});</code></pre></div></details>
+  <details class="code"><summary>Task 2: getDelivery with async/await</summary><div>
+<pre><code>async function getDelivery(id, { signal } = {}) {
+  try {
+    const res = await fetch(`${API_URL}/deliveries/${id}`, { signal });
+    if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    if (err.name === "AbortError") return null;   // screen unmounted
+    throw err;                                     // let the UI show it
+  }
+}</code></pre>
+  <p>Note: <code>fetch</code> only rejects on network failure, so you must check <code>res.ok</code> yourself for 4xx/5xx.</p></div></details>
+  <details class="code"><summary>Task 3: debounce for a search bar</summary><div>
+<pre><code>function debounce(fn, delay = 300) {
+  let timer;                         // closure keeps this between calls
+  return (...args) =&gt; {
+    clearTimeout(timer);
+    timer = setTimeout(() =&gt; fn(...args), delay);
+  };
+}
+
+// in a component: create it once, not on every render
+const search = useMemo(() =&gt; debounce(q =&gt; fetchResults(q), 300), []);
+&lt;TextInput onChangeText={text =&gt; { setQuery(text); search(text); }} /&gt;</code></pre>
+  <p>Typing "pizza" fires one API call after the user pauses, not five.</p></div></details>
+  <div class="check"><input type="checkbox" id="c-s4"><label for="c-s4">I solved the 3 JS tasks without looking</label></div>
+</section>
+
+<!-- ============ BLOCK 5 ============ -->
+<section class="block" id="s5">
+  <div class="block-head"><h2>5 · React rendering and hooks</h2><span class="time">40m</span></div>
+  <p><b>Re-render triggers:</b> own state changes, parent re-renders, context value changes. Props changing is a consequence of the parent re-rendering. <b>Reconciliation</b> diffs the new element tree against the old one; keys let React match list items across renders. <b>Fiber</b> is React's internal engine that splits rendering into interruptible units of work.</p>
+  <div class="tbl-wrap"><table class="cmp">
+    <tr><th>Hook</th><th>Use</th><th>Dropp example</th></tr>
+    <tr><td>useState</td><td>Local state; triggers re-render</td><td>Driver online toggle</td></tr>
+    <tr><td>useEffect</td><td>Side effects after render; cleanup on unmount or before re-run</td><td>Open socket, close it in cleanup</td></tr>
+    <tr><td>useRef</td><td>Mutable value without re-render; element refs</td><td>Socket instance, last location, input focus</td></tr>
+    <tr><td>useMemo</td><td>Cache a computed value</td><td>Filtered delivery list</td></tr>
+    <tr><td>useCallback</td><td>Cache a function reference</td><td>FlatList <code>renderItem</code></td></tr>
+    <tr><td>useContext</td><td>Read shared state</td><td>Auth token, current user</td></tr>
+  </table></div>
+  <ul class="tight">
+    <li><b>Props vs state</b>: props come from the parent and are read-only; state is owned by the component.</li>
+    <li><b>useEffect vs useLayoutEffect</b>: layout effect runs synchronously after commit, before paint. Use it for measuring or avoiding flicker.</li>
+    <li><b>React.memo vs useMemo</b>: memo wraps a component (skip re-render if props are equal); useMemo caches a value inside one.</li>
+    <li><b>Controlled vs uncontrolled</b>: value lives in React state vs in the input itself (read via ref).</li>
+    <li><b>Context vs Redux/Zustand</b>: Context is for low-frequency global data; a store gives selectors so only subscribers re-render. Server data belongs in React Query.</li>
+    <li><b>Functional update</b> <code>setCount(c =&gt; c + 1)</code>: safe when updates are batched or come from a stale closure.</li>
+  </ul>
+  <details><summary>Why does this counter only go up by 1?</summary><div>
+<pre><code>setCount(count + 1);
+setCount(count + 1);   // both read the same `count` from this render</code></pre>
+  <p>Both calls close over the same value, so React batches two "set to 1" updates. <code>setCount(c =&gt; c + 1)</code> twice gives 2.</p></div></details>
+  <div class="check"><input type="checkbox" id="c-s5"><label for="c-s5">I can explain all 6 hooks with a Dropp example each</label></div>
+</section>
+
+<!-- ============ BLOCK 6 ============ -->
+<section class="block" id="s6">
+  <div class="block-head"><h2>6 · Build: Dropp delivery dashboard</h2><span class="time">75m</span><span class="tag">Hands-on</span></div>
+  <pre><code>npx create-expo-app@latest dropp-dash
+cd dropp-dash
+npx expo install @react-navigation/native @react-navigation/native-stack @react-navigation/bottom-tabs react-native-screens react-native-safe-area-context</code></pre>
+<div class="diagram">src/
+├── components/   DeliveryCard.jsx  StatusBadge.jsx
+├── screens/      DashboardScreen.jsx  DeliveryDetailsScreen.jsx  HistoryScreen.jsx
+├── navigation/   AppNavigator.jsx
+├── services/     deliveryService.js   ← mock data now, real API later
+└── hooks/        useDeliveries.js</div>
+  <div class="check"><input type="checkbox" id="b1"><label for="b1">Dashboard: header, availability toggle (<code>Switch</code>), active count, FlatList of cards</label></div>
+  <div class="check"><input type="checkbox" id="b2"><label for="b2">Details: customer, pickup, drop, status badge, Accept / Reject buttons</label></div>
+  <div class="check"><input type="checkbox" id="b3"><label for="b3">History: completed + cancelled, search box with <code>useMemo</code> filter</label></div>
+  <div class="check"><input type="checkbox" id="b4"><label for="b4">Loading, error and empty states on every list</label></div>
+  <div class="check"><input type="checkbox" id="b5"><label for="b5">Tabs + stack navigation, passing <code>id</code> as a param</label></div>
+
+  <details class="code"><summary>Starter: service + hook</summary><div>
+<pre><code>// services/deliveryService.js
+const MOCK = [
+  { id: "D101", customer: "Aman", pickup: "Sector 17 Market", drop: "Phase 7", status: "assigned", amount: 240 },
+  { id: "D102", customer: "Riya", pickup: "Elante Mall", drop: "IT Park", status: "pending", amount: 180 },
+  { id: "D103", customer: "Kabir", pickup: "Sector 35", drop: "Zirakpur", status: "delivered", amount: 320 },
+];
+const wait = ms =&gt; new Promise(r =&gt; setTimeout(r, ms));
+
+export async function fetchDeliveries() {
+  await wait(600);                // fake network
+  return MOCK;
+}
+export async function updateStatus(id, status) {
+  await wait(300);
+  const d = MOCK.find(x =&gt; x.id === id);
+  if (!d) throw new Error("Delivery not found");
+  d.status = status;
+  return d;
+}
+
+// hooks/useDeliveries.js
+export function useDeliveries() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(async () =&gt; {
+    setLoading(true); setError(null);
+    try { setData(await fetchDeliveries()); }
+    catch (e) { setError(e.message); }
+    finally { setLoading(false); }
+  }, []);
+
+  useEffect(() =&gt; { load(); }, [load]);
+  return { data, loading, error, reload: load };
+}</code></pre></div></details>
+  <details class="code"><summary>Starter: DeliveryCard + Dashboard</summary><div>
+<pre><code>// components/DeliveryCard.jsx
+export default React.memo(function DeliveryCard({ item, onPress }) {
+  return (
+    &lt;Pressable onPress={() =&gt; onPress(item.id)} style={({ pressed }) =&gt; [s.card, pressed &amp;&amp; { opacity: 0.7 }]}&gt;
+      &lt;View style={s.row}&gt;
+        &lt;Text style={s.id}&gt;{item.id}&lt;/Text&gt;
+        &lt;StatusBadge status={item.status} /&gt;
+      &lt;/View&gt;
+      &lt;Text&gt;{item.pickup} → {item.drop}&lt;/Text&gt;
+      &lt;Text style={s.amount}&gt;₹{item.amount}&lt;/Text&gt;
+    &lt;/Pressable&gt;
+  );
+});
+
+// screens/DashboardScreen.jsx
+export default function DashboardScreen({ navigation }) {
+  const { data, loading, error, reload } = useDeliveries();
+  const [online, setOnline] = useState(true);
+  const active = useMemo(() =&gt; data.filter(d =&gt; d.status !== "delivered"), [data]);
+  const open = useCallback(id =&gt; navigation.navigate("DeliveryDetails", { id }), [navigation]);
+
+  if (loading &amp;&amp; !data.length) return &lt;ActivityIndicator style={{ flex: 1 }} /&gt;;
+  if (error) return &lt;ErrorView message={error} onRetry={reload} /&gt;;
+
+  return (
+    &lt;SafeAreaView style={{ flex: 1 }}&gt;
+      &lt;View style={s.header}&gt;
+        &lt;Text style={s.title}&gt;Hi, driver&lt;/Text&gt;
+        &lt;Switch value={online} onValueChange={setOnline} /&gt;
+      &lt;/View&gt;
+      &lt;Text&gt;{active.length} active deliveries&lt;/Text&gt;
+      &lt;FlatList
+        data={active}
+        keyExtractor={d =&gt; d.id}
+        renderItem={({ item }) =&gt; &lt;DeliveryCard item={item} onPress={open} /&gt;}
+        refreshing={loading}
+        onRefresh={reload}
+        ListEmptyComponent={&lt;Text&gt;No active deliveries&lt;/Text&gt;}
+      /&gt;
+    &lt;/SafeAreaView&gt;
+  );
+}</code></pre></div></details>
+  <div class="say"><b>What to point out in the interview</b>UI, data fetching and API calls live in separate layers (screen → hook → service), so swapping mock data for the real Dropp API changes one file. Rows are memoised, and every list has loading, error and empty states.</div>
+</section>
+
+<!-- ============ BLOCK 7 ============ -->
+<section class="block" id="s7">
+  <div class="block-head"><h2>7 · Dropp deep dive</h2><span class="time">45m</span></div>
+  <div class="trap">Before this block, open your real Dropp repo and note: navigation setup, state library, socket client, map library, audio library. Be clear about what you built versus what you only designed.</div>
+
+  <details><summary>Explain the Dropp architecture (2 min)</summary><div>
+  <p>Rider and driver React Native apps plus an admin dashboard talk to a Node/Express modular monolith with modules for rides, food and quick-commerce. REST handles normal requests (auth, orders, history); WebSockets handle real-time events (driver location, ride status). MongoDB is the source of truth; Redis holds hot data: driver locations in Redis GEO for sub-5 ms nearby search, plus locks. Matching uses a Redis lock, a MongoDB transaction that only assigns a driver whose status is still "available", and a state machine for valid ride transitions, so a driver can't be double-booked. Aura is the Hinglish voice-ordering layer: speech to Gemini for intent, Sarvam TTS for replies, an explicit confirmation step before any order is written, and an audio cache that cut latency 41% and TTS cost about 70%.</p></div></details>
+
+  <details><summary>How does live tracking work?</summary><div>
+  <ul class="tight">
+    <li>Driver app reads GPS (<code>expo-location</code> watchPosition) every few seconds or every few metres.</li>
+    <li>Sends <code>{lat, lng, heading, ts}</code> over the socket; server writes Redis GEO and emits to the rider subscribed to that ride's room.</li>
+    <li>Rider app keeps the location in a ref/state, updates only the marker, and animates between points.</li>
+    <li>Throttle on both sides; drop out-of-order updates using the timestamp.</li>
+  </ul></div></details>
+
+  <details><summary>How do you manage API calls?</summary><div>
+  <p>A service layer (axios instance with base URL, auth header interceptor, timeout) and hooks or React Query on top for loading, error, caching and retries. Screens never call fetch directly. A 401 triggers a token refresh or logout.</p></div></details>
+
+  <details><summary>How do you handle authentication?</summary><div>
+  <p>Login returns a JWT. Store it in SecureStore, not plain AsyncStorage. Keep it in an auth context. The navigator renders the auth stack or the app stack based on the token. Attach it to API calls and to the socket handshake. On app start, read it, show a splash while checking, then route.</p></div></details>
+
+  <details><summary>Scenario: the driver's internet drops while the rider watches the map. What happens?</summary><div>
+  <ol class="tight">
+    <li><b>Detect it.</b> The server sees the driver socket disconnect or miss heartbeats. The rider gets a <code>driver_offline</code> event, or notices no update for N seconds.</li>
+    <li><b>Keep the last known location</b> and timestamp. Don't clear the marker and don't guess a fake position.</li>
+    <li><b>Show staleness:</b> grey out the marker, "Last updated 40s ago", and pause the ETA.</li>
+    <li><b>Driver app</b> reconnects with exponential backoff + jitter, keeps buffering GPS points while offline.</li>
+    <li><b>On reconnect</b>, re-join the ride room, send the latest point (and optionally the buffered path), and the server re-broadcasts. The rider also refetches the ride state over REST in case a status changed.</li>
+    <li><b>Ignore older updates</b> using timestamps so a late packet can't move the marker backwards.</li>
+  </ol></div></details>
+
+  <details><summary>Hardest problem in Dropp?</summary><div>
+  <p>Double-booking. Two riders requesting at the same moment could both read the same driver as available. Layer 1: <code>SET lock:driver:ID NX EX 10</code> in Redis so only one matcher proceeds. Layer 2: MongoDB transaction with <code>findOneAndUpdate({_id, status: "available"}, {status: "assigned"})</code>, so the database itself only lets one win. Layer 3: a state machine that rejects invalid transitions like assigning a driver who is already on a trip. The loser gets a "driver taken, finding another" response and the app re-runs matching.</p></div></details>
+  <div class="check"><input type="checkbox" id="c-s7"><label for="c-s7">I rehearsed all 6 Dropp answers out loud</label></div>
+</section>
+
+<!-- ============ BLOCK 8 ============ -->
+<section class="block" id="s8">
+  <div class="block-head"><h2>8 · Mock interview</h2><span class="time">30m</span></div>
+  <p class="sub">Set a timer of 2 minutes per question. Answer out loud first, then open the answer. Tick it only if you were happy with yours.</p>
+  <div id="mock"></div>
+</section>
+
+<footer>Tomorrow morning: reread the "Say it like this" boxes, your Dropp answers and the mock list. Sleep before midnight.</footer>
+</div>
+
+<script>
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* Quiz */
+const QUIZ = [
+  ["What is React Native?", ["Renders a website in a WebView","Builds native mobile apps with React and JavaScript","A JavaScript engine"], 1, "It renders real native views, not a WebView."],
+  ["What is Hermes?", ["A rendering engine","A JavaScript engine optimised for RN","A navigation library"], 1, "Hermes executes your JS, with bytecode compiled ahead of time."],
+  ["What is Fabric?", ["The new rendering system","A database","A JavaScript engine"], 0, "Fabric builds the shadow tree, runs layout and commits native views."],
+  ["What is JSI?", ["A C++ interface letting JS call native objects directly","A replacement for React","A styling library"], 0, "No JSON serialization, unlike the old bridge."],
+  ["What do TurboModules provide?", ["Component styling","A typed, lazily loaded native module system","A new JS runtime"], 1, "Native APIs exposed over JSI, loaded only when first used."],
+  ["What is Yoga?", ["A JavaScript engine","A Flexbox layout engine","A navigation framework"], 1, "Yoga computes size and position for every view."],
+  ["A busy JS thread mostly causes…", ["Slow touch responses and dropped JS-driven animation frames","Crashes on the UI thread","Bigger app bundle size"], 0, "That's why Reanimated runs animations on the UI thread."],
+  ["The old bridge's main problem was…", ["It was synchronous","Async JSON serialization overhead between JS and native","It couldn't render text"], 1, "Every message was serialized and batched across the bridge."]
+];
+const quizEl = document.getElementById("quiz"), scoreEl = document.getElementById("score");
+let answered = 0, correct = 0;
+QUIZ.forEach(([q, opts, ans, why], i) => {
+  const box = document.createElement("div"); box.className = "q";
+  box.innerHTML = `<p>${i+1}. ${q}</p><div class="opts"></div><div class="fb"></div>`;
+  const optsEl = box.querySelector(".opts"), fb = box.querySelector(".fb");
+  opts.forEach((o, j) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = o;
+    b.addEventListener("click", () => {
+      if (box.dataset.done) return;
+      box.dataset.done = "1"; answered++;
+      if (j === ans) { b.classList.add("right"); correct++; fb.textContent = "Correct. " + why; }
+      else { b.classList.add("wrong"); optsEl.children[ans].classList.add("right"); fb.textContent = "Not quite. " + why; }
+      scoreEl.textContent = `Score: ${correct} / ${answered} answered (of ${QUIZ.length})`;
+    });
+    optsEl.appendChild(b);
+  });
+  quizEl.appendChild(box);
+});
+
+/* Explain prompts */
+const EXPLAIN = [
+  ["React Native architecture", "My React components run on the JS thread in Hermes. React reconciles changes, Fabric turns the tree into a C++ shadow tree, Yoga computes Flexbox layout, and the result is committed as real native views on the UI thread. When JS needs device features, it calls native code through TurboModules over JSI."],
+  ["Bridge vs JSI", "The old bridge sent async, batched JSON messages between JS and native, so every call paid a serialization cost and nothing could be synchronous. JSI is a C++ interface that lets JS hold references to native objects and call their methods directly, synchronously or async, with no serialization. The bridge is gone in the new architecture."],
+  ["Fabric", "Fabric is the new renderer. It keeps the shadow tree in C++, shared by both platforms, runs Yoga layout, and commits minimal changes to native views. Because it's built on JSI it can render synchronously when needed, like measuring before paint, and it supports React 18 concurrent features."],
+  ["TurboModules", "TurboModules are the new native module system. A module is defined with a typed spec; Codegen generates the C++ glue, and JS calls it through JSI. Modules load lazily on first use instead of all at startup, which improves startup time. Location, camera or a custom Kotlin module would be TurboModules."],
+  ["JS thread vs UI thread", "The JS thread runs my React code, state updates and event handlers. The UI or main thread draws native views and handles touches. They run in parallel, so a heavy JS task doesn't freeze scrolling, but it delays responses and JS-driven animations. I keep the JS thread light by throttling updates and moving animations to the UI thread with Reanimated or the native driver."]
+];
+const exEl = document.getElementById("explains");
+EXPLAIN.forEach(([t, model], i) => {
+  const id = "ex" + i, wrap = document.createElement("div"); wrap.className = "explain";
+  wrap.innerHTML = `<label for="${id}">${i+1}. ${t}</label><textarea id="${id}" placeholder="Your explanation…"></textarea>
+  <details><summary>Model answer</summary><div><p>${model}</p></div></details>`;
+  const ta = wrap.querySelector("textarea");
+  ta.value = store.get("rn-" + id) || "";
+  ta.addEventListener("input", () => store.set("rn-" + id, ta.value));
+  exEl.appendChild(wrap);
+});
+
+/* Mock interview */
+const MOCK = [
+  ["React vs React Native?", "Same React model (components, hooks, reconciliation). React DOM renders HTML in a browser; React Native renders native views using primitives like View and Text instead of div, styles with JS objects and Flexbox (column default), has no CSS or DOM, and adds native APIs, navigation and platform builds."],
+  ["Explain useEffect and its dependency array.", "Runs after render to sync with something outside React (fetch, subscription, timer). No array: after every render. []: once after mount. [a, b]: when a or b change. Its cleanup runs before the next effect and on unmount, which is where you close sockets and clear intervals. Missing deps cause stale closures."],
+  ["What happens when you call setState?", "React queues the update and batches it with others, re-runs the component, diffs the new tree against the old one, and commits only the differences. In RN, Fabric updates the shadow tree, Yoga recalculates layout and the UI thread applies the native changes. State is not updated immediately in the same function."],
+  ["FlatList vs ScrollView internally?", "ScrollView mounts every child immediately. FlatList is built on VirtualizedList: it renders a window of items around the viewport (windowSize), mounts more in batches as you scroll, and unmounts far-away items replacing them with spacers, so memory stays flat."],
+  ["Optimise a screen with 1,000 deliveries?", "FlatList with stable keyExtractor, React.memo row, useCallback renderItem, getItemLayout for fixed heights, tuned initialNumToRender/windowSize, server pagination with onEndReached, optimised images, no inline heavy work in render, and the Profiler to confirm. FlashList if it's still slow."],
+  ["Real-time tracking in Dropp?", "Driver app watches GPS, throttles, sends over WebSocket. Server writes Redis GEO and emits to the ride room. Rider app updates only the marker with smooth animation, ignores out-of-order points by timestamp, and handles disconnects with last known location, a stale indicator and backoff reconnect."],
+  ["Loading, errors and retries?", "Every request has loading, success, error and empty states. Service layer with timeout and interceptors; React Query or a custom hook for retries with backoff on network errors (not on 4xx). Show a retry button, keep stale data visible while refetching, and use AbortController on unmount."],
+  ["Hardest technical problem in Dropp?", "Driver double-booking under concurrent requests. Three layers: Redis SET NX lock, a MongoDB transaction that only assigns if status is still available, and a ride state machine. Then the app-side handling: the losing rider sees 'finding another driver' and matching re-runs."]
+];
+const mockEl = document.getElementById("mock");
+MOCK.forEach(([q, a], i) => {
+  const id = "m" + i, d = document.createElement("div");
+  d.innerHTML = `<details><summary>${i+1}. ${q}</summary><div><p>${a}</p></div></details>
+  <div class="check"><input type="checkbox" id="${id}"><label for="${id}">My answer to Q${i+1} was solid</label></div>`;
+  mockEl.appendChild(d);
+});
+
+/* Checkbox persistence + progress */
+const boxes = () => [...document.querySelectorAll('.check input[type="checkbox"]')];
+function progress(){
+  const all = boxes(), done = all.filter(b => b.checked).length;
+  document.getElementById("pct").textContent = `${done} / ${all.length} done`;
+  document.getElementById("fill").style.width = (all.length ? done / all.length * 100 : 0) + "%";
+}
+const saved = store.get("rn-checks") || {};
+boxes().forEach(b => {
+  b.checked = !!saved[b.id];
+  b.addEventListener("change", () => { saved[b.id] = b.checked; store.set("rn-checks", saved); progress(); });
+});
+document.getElementById("reset").addEventListener("click", () => {
+  boxes().forEach(b => { b.checked = false; saved[b.id] = false; });
+  store.set("rn-checks", saved); progress();
+});
+progress();
+</script>
