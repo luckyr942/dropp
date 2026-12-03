@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { setUncaughtExceptionCaptureCallback } from 'process';
 import { z }  from 'zod';
 
 const envSchema = z.object({
@@ -7,3 +8,5 @@ const envSchema = z.object({
     DEFAULT_CITY: z.string().default('Delhi_NCR').transform((s) => s.toLowerCase()),
     MONGO_URI: z.string.min(1, 'MONGO_URI is required'),
 })
+
+setUncaughtExceptionCaptureCallback
