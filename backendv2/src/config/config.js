@@ -8,5 +8,3 @@ const envSchema = z.object({
     DEFAULT_CITY: z.string().default('Delhi_NCR').transform((s) => s.toLowerCase()),
     MONGO_URI: z.string.min(1, 'MONGO_URI is required'),
 })
-
-setUncaughtExceptionCaptureCallback
